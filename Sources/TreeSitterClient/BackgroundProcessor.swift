@@ -76,8 +76,9 @@ final class BackgroundProcessor<Value> {
 			
 			let result = await withCheckedContinuation { continuation in
 				queue.async {
-					let result = Result { try operation(unsafeValue) }
-					
+					// nonisolated(unsafe) is necessary because queue.async does not return a sending value. However, because operation's return is sending, this must be safe.
+					nonisolated(unsafe) let result = Result { try operation(unsafeValue) }
+
 					continuation.resume(returning: result)
 				}
 			}
